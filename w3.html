@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Chat</title>
+</head>
+
+<body>
+
+    <h2>Simple Gemini Chat</h2>
+
+    <input type="text" id="msg" placeholder="Enter message">
+    <button onclick="send()">Send</button>
+
+    <div id="chat"></div>
+
+    <script>
+        async function send() {
+
+            let msg = document.getElementById("msg").value;
+            let chat = document.getElementById("chat");
+
+            if (msg.trim() === "") return;
+
+            let user = document.createElement("p");
+            user.textContent = "You: " + msg;
+            chat.appendChild(user);
+
+            let ai = document.createElement("p");
+            ai.textContent = "Gemini: Thinking...";
+            chat.appendChild(ai);
+
+            document.getElementById("msg").value = "";
+
+            try {
+                let response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({message: msg})
+                });
+
+                let data = await response.json();
+                ai.textContent = "Gemini: " + data.reply;
+            } catch (error) {
+                ai.textContent = "Error connecting to AI";
+            }
+        }
+    </script>
+
+</body>
+</html>
